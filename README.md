@@ -25,6 +25,23 @@ ZOOM_URL='https://us06web.zoom.us/w/...?tk=...' ./run-zoom-recorder.sh
 tail -f ~/recordings/webinar-*_logs/recorder.log
 ```
 
+It records for up to `-d` (default `3h`) and waits up to `-w` (default `1h`) for the host:
+`./run-zoom-recorder.sh -d 2h -w 30m`.
+
+To start at a set local time instead, add the date and time. A systemd user timer then runs the
+launcher at that moment, and `-w` counts from then. Start a few minutes before the webinar does:
+
+```bash
+ZOOM_URL='https://...' ./run-zoom-recorder.sh -d 2h '2026-12-03 14:55'
+systemctl --user list-timers 'zoom-rec-*'               # what is scheduled
+systemctl --user stop zoom-rec-20261203-1455.timer      # cancel before it starts
+systemctl --user stop zoom-rec-20261203-1455.service    # stop a running recording (MKV is finalized)
+```
+
+Timers fire after you log out only if lingering is on (`loginctl enable-linger $USER`), and they
+do not survive a reboot. The link is kept in the temporary unit under `/run/user/<uid>`, which
+only you can read.
+
 Or call the recorder directly:
 
 ```bash
